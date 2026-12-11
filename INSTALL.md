@@ -152,34 +152,28 @@ ls ~/.config/ppsspp/PSP/GAME/NFSU2VIEW | wc -l # 170
 ./scripts/apply-settings.sh
 ```
 
-Скрипт делает резервную копию `ppsspp.ini` и выставляет значения из
-[docs/PPSSPP-SETTINGS.md](docs/PPSSPP-SETTINGS.md). Эмулятор должен быть закрыт:
-PPSSPP пишет конфиг при выходе и перезапишет правки.
+Скрипт делает резервные копии и кладёт игровой конфиг
+[`config/EBOO00649_ppsspp.ini`](config/EBOO00649_ppsspp.ini) в
+`~/.config/ppsspp/PSP/SYSTEM/`, а в глобальном `ppsspp.ini` проверяет три ключа звука.
+
+**Почему именно так:** в PPSSPP два уровня настроек. Глобальный `ppsspp.ini` действует
+на все игры, а `EBOO00649_ppsspp.ini` — только на «NFSU2 PSP v0.4.2.1» и **перекрывает**
+глобальный. Игровой файл создаётся, когда в меню паузы выбрать «Настройки игры» и
+что-то поменять. Если править только глобальный конфиг, для этой игры правки могут
+не примениться.
+
+Эмулятор должен быть закрыт: PPSSPP пишет конфиги при выходе.
 
 Ручной минимум, если скрипт не подходит:
 
-```ini
-[Graphics]
-GraphicsBackend = 3 (VULKAN)
-InternalResolution = 1
-TextureFiltering = 1
-Smart2DTexFiltering = False
-AnisotropyLevel = 0
-HighQualityDepth = 0
-SplineBezierQuality = 0
-SoftwareSkinning = False
-MultiSampleLevel = 0
-FrameSkip = 1
-AutoFrameSkip = True
-VerticalSync = False
-FullScreen = True
+```bash
+# игровой конфиг
+cp config/EBOO00649_ppsspp.ini ~/.config/ppsspp/PSP/SYSTEM/
 
-[Sound]
-Enable = True
-AudioBufferSize = 4096
-AudioSyncMode = 0
-ExtraAudioBuffering = False
-ReverbRelativeVolume = 0
+# глобальные ключи звука (в ppsspp.ini, секция [Sound])
+# AudioBufferSize = 4096
+# AudioSyncMode = 0
+# ExtraAudioBuffering = False
 ```
 
 ## 7. Запуск

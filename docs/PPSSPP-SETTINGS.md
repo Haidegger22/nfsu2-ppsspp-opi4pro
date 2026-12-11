@@ -1,116 +1,94 @@
 # Настройки PPSSPP
 
-Значения ниже — рабочий набор на Orange Pi 4 Pro, подобранный под этот порт.
-Ориентир один: **держать 100 % скорости эмуляции**. Как только PPSSPP теряет кадры,
-звук в порте начинает тянуться и хрипеть (в меню это слышно сразу, в гонке — только
-на старте).
+Важно, что в PPSSPP **два уровня настроек**, и для этой игры решает второй:
 
-Файл настроек: `~/.config/ppsspp/PSP/SYSTEM/ppsspp.ini`.
-**Правки применять при закрытом PPSSPP** — при выходе эмулятор перезаписывает конфиг.
-
-## Графика
-
-| Параметр | Значение | Почему так |
+| Файл | Что задаёт | Приоритет |
 |---|---|---|
-| `GraphicsBackend` | `3` (Vulkan) | на PowerVR Vulkan заметно быстрее OpenGL/zink |
-| `InternalResolution` | `1` (нативно 480×272) | выше — красивее, но эмулятор перестаёт держать кадры |
-| `TextureFiltering` | `1` | простая фильтрация, дешевле для GPU |
-| `Smart2DTexFiltering` | `False` | лишняя работа без выигрыша в картинке |
-| `AnisotropyLevel` | `0` | на панели 1024×600 не видно, а стоит кадров |
-| `HighQualityDepth` | `0` | качество глубины не влияет на картинку PSP |
-| `SplineBezierQuality` | `0` | низкое качество сплайнов — быстрее |
-| `SoftwareSkinning` | `False` | скиннинг на GPU быстрее |
-| `MultiSampleLevel` | `0` (MSAA выкл.) | на PowerVR MSAA даёт вертикальные полосы и «пунктир» |
-| `FrameSkip` | `1` | разрешаем пропуск одного кадра |
-| `AutoFrameSkip` | `True` | эмулятор сам решает, когда пропустить, чтобы держать скорость |
-| `VerticalSync` | `False` | панель работает на 66,45 Гц; синхронизация с ней роняет темп вдвое |
-| `FullScreen` | `True` | полный экран на панели |
-| `DisplayCropTo16x9` | `True` | 480×272 — 16:9, лишние полосы обрезаются |
-| `MultiThreading` | `True` | многопоточная отрисовка |
-| `HardwareTransform` | `True` | трансформации на GPU |
-| `UberShaderVertex` / `UberShaderFragment` | `True` | меньше переключений шейдеров |
-| `SkipBufferEffects` | `False` | мы пробовали `True` ради скорости; на этой сборке оставили выключенным |
-| `iShowStatusFlags` | `3` | показывать счётчик FPS: по нему видно, держит ли эмулятор темп |
+| `~/.config/ppsspp/PSP/SYSTEM/ppsspp.ini` | глобальные настройки для всех игр | ниже |
+| `~/.config/ppsspp/PSP/SYSTEM/EBOO00649_ppsspp.ini` | настройки конкретно «NFSU2 PSP v0.4.2.1» | **выше** |
 
-## Звук
+Игровой файл появляется, когда в меню паузы PPSSPP выбрать «Настройки игры» и что-то
+изменить. Всё, что в нём есть, перекрывает глобальный конфиг: правки в `ppsspp.ini`
+для этой игры могут просто не действовать.
 
-| Параметр | Значение | Почему так |
+Готовый игровой конфиг лежит в репозитории:
+[`config/EBOO00649_ppsspp.ini`](../config/EBOO00649_ppsspp.ini).
+Ставится скриптом `scripts/apply-settings.sh`.
+
+## Настройки для игры (EBOO00649_ppsspp.ini)
+
+Именно этот набор даёт корректную картинку и ровный звук на Orange Pi 4 Pro.
+
+| Параметр | Значение | Что делает |
 |---|---|---|
+| `GraphicsBackend` | Vulkan | быстрее OpenGL/zink на PowerVR |
+| `InternalResolution` | `4` | 4× от нативных 480×272 — сглаженные контуры |
+| `TextureFiltering` | `4` | максимальная фильтрация текстур |
+| `Smart2DTexFiltering` | `True` | аккуратные 2D-элементы интерфейса |
+| `TexScalingLevel` | `3` | апскейл текстур ×3 |
+| `TextureShader` | `Tex4xBRZ` | шейдер 4xBRZ: чистые текстуры без «мыла» |
+| `TexHardwareScaling` | `True` | апскейл на GPU, а не на CPU |
+| `HardwareTessellation` | `True` | тесселяция на GPU |
+| `SplineBezierQuality` | `2` | высокое качество сплайнов (дороги, бордюры) |
+| `HighQualityDepth` | `1` | корректная глубина |
+| `SoftwareSkinning` | `True` | совместимость скиннинга для этой игры |
+| `VerticalSync` | `True` | синхронизация с панелью: кадры идут ровно |
+| `FrameSkip` / `AutoFrameSkip` | `0` / `False` | без пропуска кадров |
+| `AnisotropyLevel` | `0` | на панели 1024×600 не нужна |
+| `MultiSampleLevel` | `0` | MSAA на PowerVR даёт полосы и «пунктир» |
+| `DisplayCropTo16x9` | `True` | 480×272 — 16:9 |
+| `iShowStatusFlags` | `2` | счётчик FPS на экране |
+| `GameVolume` | `70` | громкость игры внутри эмулятора |
+| `ReverbRelativeVolume` | `100` | реверб эмулятора в полном объёме |
 | `Enable` | `True` | звук включён |
-| `AudioBufferSize` | `4096` | при 256 (~5 мс) звук гарантированно захлёбывается |
-| `AudioSyncMode` | `0` | не подгонять звук под кадры: иначе при просадке FPS он «жуётся» |
-| `ExtraAudioBuffering` | `False` | дополнительная буферизация добавляла рассинхрон и эхо |
-| `ReverbRelativeVolume` | `0` | у порта свой реверб; эмуляторный поверх него даёт эхо |
-| `FillAudioGaps` | `True` | пропуски заполняются тишиной, а не повтором буфера |
+
+## Глобальные настройки (ppsspp.ini)
+
+Из глобального файла для этой игры важны параметры звука, которых нет в игровом конфиге:
+
+| Параметр | Значение | Зачем |
+|---|---|---|
+| `AudioBufferSize` | `4096` | при 256 (≈5 мс) звук захлёбывается и хрипит |
+| `AudioSyncMode` | `0` | звук не подгоняется под просадки кадров |
+| `ExtraAudioBuffering` | `False` | дополнительная буферизация давала рассинхрон и эхо |
 | `AutoAudioDevice` | `True` | вывод на устройство по умолчанию |
-| `GameVolume` | `100` | полная громкость внутри эмулятора |
 
 В самой игре звук тоже надо включить: в меню порта есть отдельный пункт (у нас он был
-выключен по умолчанию, и музыка не играла).
+выключен по умолчанию, и музыки не было).
 
-## Управление
+## Как это ставится
 
-- `controls.ini` в `~/.config/ppsspp/PSP/SYSTEM/` должен быть **удалён или отложен**,
-  если в нём Android-коды вида `Cross = 1-66`: с ними стрелки и крест могут не доходить
-  до игры. PPSSPP сам создаст файл с рабочими значениями.
-- Сенсорные кнопки включены (`ShowTouchControls = True`): на панели 1024×600 играть
-  ими удобнее, чем с клавиатуры.
-
-## Готовый фрагмент ppsspp.ini
-
-```ini
-[Graphics]
-iShowStatusFlags = 3
-GraphicsBackend = 3 (VULKAN)
-SkipBufferEffects = False
-HardwareTransform = True
-SoftwareSkinning = False
-TextureFiltering = 1
-Smart2DTexFiltering = False
-InternalResolution = 1
-HighQualityDepth = 0
-FrameSkip = 1
-AutoFrameSkip = True
-AnisotropyLevel = 0
-MultiSampleLevel = 0
-FullScreen = True
-DisplayCropTo16x9 = True
-TexScalingLevel = 1
-TexScalingType = 0
-TexDeposterize = True
-VerticalSync = False
-SplineBezierQuality = 0
-HardwareTessellation = False
-InflightFrames = 3
-RenderDuplicateFrames = True
-MultiThreading = True
-ShaderCache = True
-UberShaderVertex = True
-UberShaderFragment = True
-DisplayRefreshRate = 60
-
-[Sound]
-Enable = True
-ExtraAudioBuffering = False
-AudioBufferSize = 4096
-FillAudioGaps = True
-AudioSyncMode = 0
-GameVolume = 100
-ReverbRelativeVolume = 0
-AltSpeedRelativeVolume = 100
-AutoAudioDevice = True
-AudioMixWithOthers = True
+```bash
+./scripts/apply-settings.sh
 ```
 
-Применить программно — `scripts/apply-settings.sh` (делает бэкап и правит только
-перечисленные ключи).
+Скрипт:
+1. делает резервные копии обоих файлов;
+2. кладёт `config/EBOO00649_ppsspp.ini` в `~/.config/ppsspp/PSP/SYSTEM/`;
+3. проверяет и при необходимости правит в глобальном `ppsspp.ini` три ключа звука
+   (`AudioBufferSize`, `AudioSyncMode`, `ExtraAudioBuffering`).
 
-## Что не стоит включать
+PPSSPP должен быть закрыт: при выходе он перезаписывает конфиги.
+
+## Что мы перепробовали (и почему остановились на этом)
+
+| Попытка | Результат |
+|---|---|
+| Всё на минимум: 1×, простая фильтрация, без апскейла, VSync off, пропуск кадров | кадров больше, но картинка мыльная, звук всё равно рвался |
+| `SkipBufferEffects = True` | скорость выше, но пропадают эффекты |
+| `ReverbRelativeVolume = 0` в глобальном | для игры бесполезно: игровой конфиг ставит 100 обратно |
+| `VerticalSync = False` | при панели 66,45 Гц темп неровный |
+| **Набор из игрового конфига: 4× + Tex4xBRZ + тесселяция + VSync** | картинка чистая, звук ровный — на этом и остались |
+
+Главный вывод: упираться в «минимум графики» не нужно. Наоборот — с апскейлом текстур
+и 4× разрешением эмулятор работает ровнее: нагрузка уходит на GPU, а кадры идут
+синхронно с панелью.
+
+## Чего избегать
 
 | Параметр | Почему |
 |---|---|
-| MSAA (`MultiSampleLevel` > 0) | артефакты на PowerVR: полосы и «пунктир» по кадру |
-| Внутреннее разрешение 3× и выше | красивее, но PPSSPP перестаёт держать 60 кадров, звук рвётся |
-| `VerticalSync` | панель 66,45 Гц роняет темп до половины |
-| Апскейл текстур xBRZ (`TexScalingLevel` > 1) | тратит память и процессор, выигрыш на 480×272 незаметен |
-| `ExtraAudioBuffering` | даёт эхо и рассинхрон |
+| MSAA (`MultiSampleLevel` > 0) | на PowerVR артефакты: вертикальные полосы, «пунктир» |
+| Анизотропия 16× | на панели 1024×600 не видно, кадры отнимает |
+| `AudioBufferSize` меньше 2048 | треск и «плёнка» на этой плате |
+| Правка только глобального `ppsspp.ini` | перекрывается игровым конфигом — правка не действует |
