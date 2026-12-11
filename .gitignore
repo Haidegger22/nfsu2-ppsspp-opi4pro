@@ -1,0 +1,17 @@
+# секреты и локальные данные
+.env
+*.env
+*.log
+*.iso
+*.chd
+*.cso
+*.bin
+*.n2*
+NFSU2VIEW/
+out/
+.trabalho/
+
+# мусор
+__pycache__/
+*.pyc
+.DS_Store
