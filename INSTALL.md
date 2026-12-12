@@ -12,8 +12,8 @@
 
 ```bash
 mkdir -p ~/nfsu2 && cd ~/nfsu2
-curl -LO https://github.com/jussimir-labs/OpenUG2-PSP/releases/download/v0.4.2.1/NFSU2-Generator-linux-x64.zip
-curl -LO https://github.com/jussimir-labs/OpenUG2-PSP/releases/download/v0.4.2.1/NFSU2-Generator-linux-x64.zip.sha256
+curl -LO https://github.com/jussimir-labs/OpenUG2-PSP/releases/download/v0.4.3/NFSU2-Generator-linux-x64.zip
+curl -LO https://github.com/jussimir-labs/OpenUG2-PSP/releases/download/v0.4.3/NFSU2-Generator-linux-x64.zip.sha256
 
 # сверка контрольной суммы (должно совпасть)
 sha256sum -c NFSU2-Generator-linux-x64.zip.sha256
@@ -22,10 +22,10 @@ unzip -q NFSU2-Generator-linux-x64.zip -d gen
 cd gen/NFSU2-Generator-linux-x64
 ```
 
-Ожидаемое значение для 0.4.2.1:
+Ожидаемое значение для 0.4.3:
 
 ```
-5569eb5b290f8f3687385c640fb2c7afc4d9f4cfbeccaf0027ff7ea781c89d8d
+6c41f9c2259bea9419cda0360b07ad7586c24bf7e9312f482b40b103c4591376
 ```
 
 Проверка комплекта:
@@ -93,8 +93,8 @@ export NFSU2_BUNDLE_ROOT="$PWD"
 расходятся **игровые** файлы (ZZDATA, `SLUS_210.65`) — образ не тот, флаг использовать
 нельзя.
 
-У нас полная сборка заняла **30 мин 54 с** и дала **170 файлов, 1,9 ГБ**, финальная
-сверка прошла полностью: 108 файлов идентичны эталону, 62 эквивалентны (различия
+У нас полная сборка 0.4.3 заняла **30 мин 13 с** и дала **171 файл, 1,9 ГБ**, финальная
+сверка прошла полностью: 109 файлов идентичны эталону, 62 эквивалентны (различия
 округления на нашем процессоре), расхождений нет.
 
 Результат: `~/nfsu2/out/PSP/GAME/NFSU2VIEW` — эту папку целиком и переносим.
@@ -103,9 +103,9 @@ export NFSU2_BUNDLE_ROOT="$PWD"
 
 ```bash
 D=~/nfsu2/out/PSP/GAME/NFSU2VIEW
-ls "$D" | wc -l                 # 170 при полной сборке
+ls "$D" | wc -l                 # 171 при полной сборке
 ls "$D" | grep -c '^movie-'     # 26 роликов (movie-*.n2mv)
-ls -la "$D/EBOOT.PBP"           # версия 0.4.2.1, около 5,8 МБ
+ls -la "$D/EBOOT.PBP"           # версия 0.4.3, около 6,4 МБ
 ls -la "$D/music.mp3"           # ~108 МБ
 cat ~/nfsu2/out/relatorio.json | head -c 400
 ```
