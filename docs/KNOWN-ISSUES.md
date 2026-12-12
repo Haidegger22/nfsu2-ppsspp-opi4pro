@@ -40,6 +40,10 @@ Orange Pi 4 Pro. Это не проблемы сборки и не пробле�
 (Drift и Circuit на той же машине), версия порта, профиль памяти, модель PSP или
 «PPSSPP 1.20.4», трасса и машина.
 
+**Отправлено автору:** issue
+[#332 — Handbrake does not break the car loose in Drift mode](https://github.com/jussimir-labs/OpenUG2-PSP/issues/332)
+(открыт 12.12.2026, статус — open).
+
 ---
 
 ## 2. Механика Drift ощущается иначе, чем дрифт в кольцевой гонке
